@@ -6,8 +6,11 @@ All 12 tasks solved in one `web-engineering-lab` project, every code file fully 
 
 ### Part A — Rendering demo (Tasks 1–5)
 
+Open a terminal in the **project root** — the folder that contains `demo/` and
+`app/`. If you cloned from GitHub that folder is `webenglab_tasks`; if you
+unzipped the lab zip it is `web-engineering-lab`. Then:
+
 ```bash
-cd web-engineering-lab
 node demo/build-static.mjs   # builds demo/dist/ssg.html (SSG build step)
 node demo/server.mjs         # starts the demo server
 ```
@@ -15,10 +18,15 @@ node demo/server.mjs         # starts the demo server
 Open http://localhost:3000 and click `/csr`, `/ssr`, `/ssg`, `/isr`, `/stream`.
 Stop the server with `Ctrl+C`. Results are recorded in `RENDERING-NOTES.md`.
 
+> Do NOT use `npm start` for Lab 6. The root `package.json` `start` script
+> (`serve public`) belongs to the older lab setup and serves `public/` —
+> Lab 6 routes like `/csr` return 404 there. Use the two `node demo/...`
+> commands above.
+
 ### Part B — React app (Tasks 6–11)
 
 ```bash
-cd web-engineering-lab/app
+cd app
 npm install
 npm run dev        # dev server (Vite prints the local URL)
 ```
@@ -52,9 +60,24 @@ Run Lighthouse (Accessibility only) on the preview for the score-100 screenshot 
 | **11** | `npm run build` clean, preview View Source shows empty root → CSR, explained in notes | `RENDERING-NOTES.md` |
 | **12** | Honest AI declaration (generated / reviewed / rejected) | `AI-USAGE.md` |
 
-Still yours to do for submission evidence: take the Lighthouse (Accessibility = 100)
-screenshot on the preview, then commit `demo/`, `app/` and the notes to your
-`web-engineering-lab` repo and push to GitHub.
+Pushed to GitHub: `khalid1042/webenglab_tasks` (`main`). Still yours to do for
+submission evidence: take the Lighthouse (Accessibility = 100) screenshot on
+the preview.
+
+## Troubleshooting: 404 / blank page / server crash
+
+- **404 on `/csr`, `/ssr`, …** — you are probably on the wrong server. Stop
+  everything on port 3000 (`Ctrl+C`), then from the project root run
+  `node demo/build-static.mjs` and `node demo/server.mjs`, and open
+  http://localhost:3000. Do not use root `npm start` (old `serve public`).
+- **`/ssg` says "has not been built yet"** — run `node demo/build-static.mjs`
+  once, then refresh. (The server no longer crashes if the file is missing.)
+- **Blank React page / 404 for `/assets/...`** — run the app through Vite
+  (`cd app`, `npm run dev`, or `npm run build` + `npm run preview`), not by
+  double-clicking `dist/index.html`. The build now uses relative asset paths,
+  so preview and sub-path hosting both work.
+- **"Port 3000 in use"** — another server (Lab 6 demo, Lab 7 Next.js, or
+  `serve`) is still running. Stop it with `Ctrl+C` in its terminal first.
 
 ## The two big ideas (for the viva)
 
