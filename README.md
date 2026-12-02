@@ -1,49 +1,62 @@
-# web-engineering-lab
+# Lab 06 — Rendering Strategies and the React Mental Model (Tasks 1–12)
 
-A simple Node.js web engineering laboratory project implementing Tasks 3–8.
+All 12 tasks solved in one `web-engineering-lab` project, every code file fully commented.
 
-## Purpose
+## How to run
 
-This project demonstrates setting up a modern Node.js web development environment with ES modules, built-in Node test runner, ESLint, Prettier, and local static serving.
-
-## Installation
-
-Install development dependencies:
+### Part A — Rendering demo (Tasks 1–5)
 
 ```bash
+cd web-engineering-lab
+node demo/build-static.mjs   # builds demo/dist/ssg.html (SSG build step)
+node demo/server.mjs         # starts the demo server
+```
+
+Open http://localhost:3000 and click `/csr`, `/ssr`, `/ssg`, `/isr`, `/stream`.
+Stop the server with `Ctrl+C`. Results are recorded in `RENDERING-NOTES.md`.
+
+### Part B — React app (Tasks 6–11)
+
+```bash
+cd web-engineering-lab/app
 npm install
+npm run dev        # dev server (Vite prints the local URL)
 ```
 
-## Running the Website
-
-Start the static file server:
+For the production check (Task 11):
 
 ```bash
-npm start
+npm run build      # must finish with no TypeScript errors
+npm run preview    # then View Source: body is only <div id="root"></div> = CSR
 ```
 
-Then open `http://localhost:3000` in your web browser.
+Run Lighthouse (Accessibility only) on the preview for the score-100 screenshot evidence.
 
-## Running Tests
+> Note: stop the Part A demo server (port 3000) before Lab 7 work, and stop
+> `npm run dev` with `Ctrl+C` when finished.
 
-Run the Node.js built-in test runner:
+## What each task did — and where to see it
 
-```bash
-node --test
-```
+| Task | What was built | Files |
+|---|---|---|
+| **1** | `page.mjs` helpers + `build-static.mjs`; running the build produces `demo/dist/ssg.html` | `demo/page.mjs`, `demo/build-static.mjs`, `demo/dist/ssg.html` |
+| **2** | Node server with `/csr`, `/ssr`, `/ssg`, `/isr`, `/stream` routes | `demo/server.mjs` |
+| **3** | Refresh / View Source / Disable-JavaScript tests for the 4 page routes, recorded as a table | `RENDERING-NOTES.md` |
+| **4** | `/stream` Network timing (TTFB ~0.001s vs total ~1.50s) + when streaming helps | `RENDERING-NOTES.md` |
+| **5** | Strategy choices for a blog post (SSG), live stock dashboard (CSR), account page (SSR), justified by freshness/speed/cost | `RENDERING-NOTES.md` |
+| **6** | Vite React-TS app scaffolded, boilerplate removed (no `App.css`/`index.css`/`assets/`), Lab 5 stylesheet in as `src/styles.css`, title "Web Engineering Lab" | `app/`, `app/src/main.tsx`, `app/src/styles.css`, `app/index.html` |
+| **7** | `Slot` type + data; `Greeting` and `StatusMessage` components receiving data via props | `app/src/types.ts`, `app/src/Greeting.tsx`, `app/src/StatusMessage.tsx` |
+| **8** | `SlotRow` with conditional `className="selected"` and `onToggle` callback prop (events up) | `app/src/SlotRow.tsx` |
+| **9** | `SlotTable` mapping slots to rows with stable `key={slot.day}` | `app/src/SlotTable.tsx` |
+| **10** | `App` with `useState` (state lifted up), immutable toggle, count derived from `booked.length`; booking tested | `app/src/App.tsx` |
+| **11** | `npm run build` clean, preview View Source shows empty root → CSR, explained in notes | `RENDERING-NOTES.md` |
+| **12** | Honest AI declaration (generated / reviewed / rejected) | `AI-USAGE.md` |
 
-## Running Lint
+Still yours to do for submission evidence: take the Lighthouse (Accessibility = 100)
+screenshot on the preview, then commit `demo/`, `app/` and the notes to your
+`web-engineering-lab` repo and push to GitHub.
 
-Check source files with ESLint:
+## The two big ideas (for the viva)
 
-```bash
-npm run lint
-```
-
-## Formatting Code
-
-Format source files using Prettier:
-
-```bash
-npm run format
-```
+- **Part A — where is the HTML made?** CSR: in the browser after JS runs (empty shell, "Loading…"). SSR: on the server per request (fresh, changes every refresh). SSG: once at build time (frozen "Built at" time). ISR: static, regenerated after N seconds. Streaming: sent in chunks (fast first byte, slow total). Hydration is the JS "waking up" server-sent HTML to make it interactive — it costs time, and islands reduce that cost.
+- **Part B — how do I describe the UI?** UI = f(state). Keep state (`booked`) in the nearest common parent (`App`), pass data down as props, report clicks up with callback props, update state immutably, and derive everything else (count, labels, classes) during render. No `querySelector`/`classList`/`textContent` — React updates the DOM.
